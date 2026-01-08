@@ -195,6 +195,39 @@ public abstract class AbstractDiffTestCase {
 		assertEquals(2, r.size());
 	}
 
+	@Test
+	public void testIndentationShiftInsert() {
+		RawText a = tLines(
+				"<objectPermissions>",
+				"    <allowCreate>true</allowCreate>",
+				"    <allowDelete>true</allowDelete>",
+				"</objectPermissions>",
+				"<objectPermissions>",
+				"    <allowCreate>true</allowCreate>",
+				"    <allowDelete>true</allowDelete>",
+				"    <object>Contact</object>",
+				"</objectPermissions>");
+		RawText b = tLines(
+				"<objectPermissions>",
+				"    <allowCreate>true</allowCreate>",
+				"    <allowDelete>true</allowDelete>",
+				"</objectPermissions>",
+				"<objectPermissions>",
+				"    <allowCreate>true</allowCreate>",
+				"    <allowDelete>true</allowDelete>",
+				"    <object>Case</object>",
+				"</objectPermissions>",
+				"<objectPermissions>",
+				"    <allowCreate>true</allowCreate>",
+				"    <allowDelete>true</allowDelete>",
+				"    <object>Contact</object>",
+				"</objectPermissions>");
+
+		EditList r = diff(a, b);
+		assertEquals(1, r.size());
+		assertEquals(new Edit(4, 4, 4, 9), r.get(0));
+	}
+
 	public EditList diff(RawText a, RawText b) {
 		return algorithm().diff(RawTextComparator.DEFAULT, a, b);
 	}
@@ -205,6 +238,15 @@ public abstract class AbstractDiffTestCase {
 		StringBuilder r = new StringBuilder();
 		for (int i = 0; i < text.length(); i++) {
 			r.append(text.charAt(i));
+			r.append('\n');
+		}
+		return new RawText(r.toString().getBytes(UTF_8));
+	}
+
+	public static RawText tLines(String... lines) {
+		StringBuilder r = new StringBuilder();
+		for (String line : lines) {
+			r.append(line);
 			r.append('\n');
 		}
 		return new RawText(r.toString().getBytes(UTF_8));
